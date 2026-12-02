@@ -21,7 +21,17 @@
 
         <div class="hero-btn-group">
             <a href="{{ url_for('register') }}" class="btn-dark-pill">Create free account</a>
-            <a href="{{ url_for('login') }}" class="btn-outline-pill">See how it works</a>
+            <button type="button" id="open-video-modal" class="btn-outline-pill">See how it works</button>
+        </div>
+
+        <!-- Video Modal -->
+        <div id="video-modal" class="modal-overlay">
+            <div class="modal-content">
+                <button type="button" id="close-video-modal" class="modal-close">&times;</button>
+                <div class="video-container">
+                    <iframe id="video-iframe" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="Spendly Demo Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
         </div>
 
         <div class="hero-dashboard-preview">
