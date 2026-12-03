@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block head %}
+<style>
+    .profile-container {
+        max-width: 600px;
+    }
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+    }
+    .profile-info h2 {
+        margin: 0 0 0.5rem 0;
+    }
+    .profile-info p {
+        margin: 0;
+        color: #666;
+    }
+    .expenses-section h3 {
+        margin-bottom: 1rem;
+    }
+    .expense-item {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .expense-details h4 {
+        margin: 0 0 0.25rem 0;
+    }
+    .expense-details p {
+        margin: 0;
+        color: #666;
+        font-size: 0.9rem;
+    }
+    .expense-amount {
+        font-weight: 600;
+        color: #333;
+    }
+    .expenses-empty {
+        text-align: center;
+        padding: 2rem;
+        color: #666;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-container profile-container">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {{ name[0] if name else "U" }}
+            </div>
+            <div class="profile-info">
+                <h2>{{ name }}</h2>
+                <p>Account overview</p>
+            </div>
+        </div>
+
+        <div class="expenses-section">
+            <h3>Your Expenses</h3>
+            {% if expenses %}
+                {% for expense in expenses %}
+                <div class="expense-item">
+                    <div class="expense-details">
+                        <h4>{{ expense["description"] }}</h4>
+                        <p>{{ expense["date"] }} • {{ expense["category"] }}</p>
+                    </div>
+                    <span class="expense-amount">₹{{ expense["amount"] }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="expenses-empty">
+                    No expenses recorded yet.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="profile-actions" style="margin-top: 2rem;">
+            <a href="{{ url_for('add_expense') }}" class="btn-submit" style="display: inline-block;">Add Expense</a>
+            <a href="{{ url_for('logout') }}" class="btn-submit" style="background: #e74c3c; display: inline-block; margin-left: 0.5rem;">Logout</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
