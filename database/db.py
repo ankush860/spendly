@@ -1,5 +1,6 @@
 import sqlite3
 import os
+from werkzeug.security import generate_password_hash
 
 DATABASE_PATH = os.path.join(os.path.dirname(__file__), '..', 'expense_tracker.db')
 
@@ -17,26 +18,28 @@ def init_db():
     db = get_db()
     cursor = db.cursor()
 
-    cursor.execute('''
+    cursor.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             email TEXT NOT NULL UNIQUE,
-            password TEXT NOT NULL
+            password TEXT NOT NULL,
+            created_at TEXT DEFAULT 'now'
         )
-    ''')
+    """)
 
-    cursor.execute('''
+    cursor.execute("""
         CREATE TABLE IF NOT EXISTS expenses (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id INTEGER NOT NULL,
             amount REAL NOT NULL,
-            description TEXT NOT NULL,
+            category TEXT NOT NULL,
             date TEXT NOT NULL,
-            category TEXT NOT NULL DEFAULT 'General',
+            description TEXT,
+            created_at TEXT DEFAULT 'now',
             FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
         )
-    ''')
+    """)
 
     db.commit()
     db.close()
@@ -47,43 +50,39 @@ def seed_db():
     db = get_db()
     cursor = db.cursor()
 
-    # Sample users
-    cursor.execute('''
-        INSERT OR IGNORE INTO users (name, email, password)
-        VALUES ('John Doe', 'john@example.com', 'password123')
-    ''')
+    # Check if users table already contains data (prevent duplicates)
+    cursor.execute('SELECT COUNT(*) FROM users')
+    if cursor.fetchone()[0] > 0:
+        db.close()
+        return
 
-    cursor.execute('''
-        INSERT OR IGNORE INTO users (name, email, password)
-        VALUES ('Jane Smith', 'jane@example.com', 'password456')
-    ''')
+    # Create demo user with hashed password
+    hashed_password = generate_password_hash('demo123')
 
-    # Sample expenses for John Doe (user_id = 1)
-    cursor.execute('''
-        INSERT OR IGNORE INTO expenses (user_id, amount, description, date, category)
-        VALUES (1, 50.00, 'Groceries', '2024-01-15', 'Food')
-    ''')
+    cursor.execute("""
+        INSERT INTO users (name, email, password)
+        VALUES (?, ?, ?)
+    """, ('Demo User', 'demo@spendly.com', hashed_password))
 
-    cursor.execute('''
-        INSERT OR IGNORE INTO expenses (user_id, amount, description, date, category)
-        VALUES (1, 25.50, 'Gas', '2024-01-16', 'Transportation')
-    ''')
+    user_id = cursor.lastrowid
 
-    cursor.execute('''
-        INSERT OR IGNORE INTO expenses (user_id, amount, description, date, category)
-        VALUES (1, 15.00, 'Coffee', '2024-01-17', 'Food')
-    ''')
+    # Insert 8 sample expenses covering multiple categories
+    expenses = [
+        (user_id, 50.00, 'Food', '2024-01-10', 'Groceries'),
+        (user_id, 25.00, 'Transport', '2024-01-12', 'Taxi'),
+        (user_id, 120.00, 'Bills', '2024-01-08', 'Electricity'),
+        (user_id, 35.00, 'Health', '2024-01-15', 'Medicine'),
+        (user_id, 200.00, 'Entertainment', '2024-01-14', 'Movie tickets'),
+        (user_id, 150.00, 'Shopping', '2024-01-16', 'Clothes'),
+        (user_id, 8.50, 'Transport', '2024-01-18', 'Bus fare'),
+        (user_id, 25.00, 'Other', '2024-01-20', 'Gift'),
+    ]
 
-    # Sample expenses for Jane Smith (user_id = 2)
-    cursor.execute('''
-        INSERT OR IGNORE INTO expenses (user_id, amount, description, date, category)
-        VALUES (2, 100.00, 'Electricity Bill', '2024-01-15', 'Utilities')
-    ''')
-
-    cursor.execute('''
-        INSERT OR IGNORE INTO expenses (user_id, amount, description, date, category)
-        VALUES (2, 500.00, 'Salary', '2024-01-20', 'Income')
-    ''')
+    for expense in expenses:
+        cursor.execute("""
+            INSERT INTO expenses (user_id, amount, category, date, description)
+            VALUES (?, ?, ?, ?, ?)
+        """, expense)
 
     db.commit()
     db.close()

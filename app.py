@@ -1,10 +1,16 @@
 import os
 import sqlite3
 from flask import Flask, render_template, request, redirect, url_for, session
-from database.db import get_db
+from database.db import get_db, init_db, seed_db
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = os.urandom(24)  # Secret key for session management
+
+# Initialize database on app startup
+with app.app_context():
+    init_db()
+    seed_db()
 
 
 # ------------------------------------------------------------------ #
@@ -30,9 +36,10 @@ def register():
             db = get_db()
             cursor = db.cursor()
             try:
+                hashed_password = generate_password_hash(password)
                 cursor.execute(
                     "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-                    (name, email, password)
+                    (name, email, hashed_password)
                 )
                 db.commit()
                 return redirect(url_for("login"))
@@ -57,13 +64,13 @@ def login():
             db = get_db()
             cursor = db.cursor()
             cursor.execute(
-                "SELECT * FROM users WHERE email = ? AND password = ?",
-                (email, password)
+                "SELECT * FROM users WHERE email = ?",
+                (email,)
             )
             user = cursor.fetchone()
             db.close()
 
-            if user:
+            if user and check_password_hash(user["password"], password):
                 session["user_id"] = user["id"]
                 session["name"] = user["name"]
                 return redirect(url_for("profile"))
@@ -120,7 +127,7 @@ def add_expense():
         description = request.form.get("description")
         amount = request.form.get("amount")
         date = request.form.get("date")
-        category = request.form.get("category", "General")
+        category = request.form.get("category", "Other")
 
         if not description or not amount or not date:
             error = "All fields are required"
@@ -160,7 +167,7 @@ def edit_expense(id):
         description = request.form.get("description")
         amount = request.form.get("amount")
         date = request.form.get("date")
-        category = request.form.get("category", "General")
+        category = request.form.get("category", "Other")
 
         if not description or not amount or not date:
             error = "All fields are required"
