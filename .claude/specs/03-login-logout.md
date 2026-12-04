@@ -1,96 +1,53 @@
----
 # Spec: Login and Logout
 
 ## Overview
-Implement user authentication (login) and session management (logout) so users can securely access their expense tracking features. This step completes the authentication flow that was partially implemented during registration, enabling authenticated users to track their expenses in their profile dashboard.
+This feature implements user authentication for Spendly. It converts the `/login` stub into a functional POST handler that verifies credentials against the database, stores the authenticated user's ID in the session, and redirects to the dashboard (or a suitable landing page). It also implements the `/logout` stub, which clears the session and redirects to the landing page. After this step, the app can distinguish logged-in users from guests, which is a prerequisite for all expense features.
 
 ## Depends on
-- Step 01 — Database setup (`users` table, `get_db()`)
-- Step 02 — Registration (users can already create accounts)
+- Step 01 — Database Setup (`users` table must exist)
+- Step 02 — Registration (`create_user` and password hashing must be in place; a user must exist to log in against)
 
 ## Routes
 - `GET /login` — render login form — public
-- `POST /login` — process login, establish session — public
-- `GET /logout` — clear session, redirect to landing — public
-- `GET /profile` — render user's expenses dashboard — logged-in (already implemented)
+- `POST /login` — validate credentials, set session, redirect — public
+- `GET /logout` — clear session, redirect to `/` — public (no login required to log out)
 
 ## Database changes
-No database changes required. The `users` table already exists with proper schema. Session management uses Flask's built-in session.
+No database changes. The `users` table created in Step 01 already stores `email` and `password_hash`.
 
 ## Templates
-- **Create:** None
-- **Modify:** `templates/login.html`
-  - Change form `action` to `url_for('login')` with `method="post"`
-  - Already has error display block (`{% if error %}`)
-  - Already has input `name` attributes
+- **Modify:** `templates/login.html` — add a POST form with `email` and `password` fields, flash message display, and a link to `/register`
 
 ## Files to change
-- `app.py` — the `/login` route already handles POST but needs verification; `/logout` is already implemented
-- `templates/login.html` — update form action from hardcoded path to `url_for()`
+- `app.py` — implement `login()` as GET+POST handler and implement `logout()`
+- `database/db.py` — add `get_user_by_email(email)` helper that returns a user row or `None`
+- `templates/login.html` — add POST form and flash display
 
 ## Files to create
-None.
+No new files.
 
 ## New dependencies
-No new dependencies. Uses existing:
-- `werkzeug.security.check_password_hash` (already installed)
-- Flask's built-in `session`, `flash`, `redirect`, `url_for`
+No new dependencies. `werkzeug.security.check_password_hash` is already available via the existing `werkzeug` install.
 
 ## Rules for implementation
-- No SQLAlchemy or ORMs
+- No SQLAlchemy or ORMs — use raw `sqlite3` via `get_db()`
 - Parameterised queries only — never use f-strings in SQL
-- Verify password with `werkzeug.security.check_password_hash` — never compare plaintext
-- Password verification: `check_password_hash(user['password'], password)`
-- On successful login, set session:
-  - `session['user_id'] = user['id']`
-  - `session['name'] = user['name']`
-- On failure, re-render form with error — do not redirect
-- Use `abort(405)` if an unsupported HTTP method reaches `/login`
-- All templates extend `base.html`
-- Use `url_for()` for every internal link — never hardcode URLs
+- Passwords verified with `werkzeug.security.check_password_hash`
+- Session key for the logged-in user must be `session["user_id"]` (integer)
+- Use `flask.session` — do not roll a custom session mechanism
 - Use CSS variables — never hardcode hex values
+- All templates extend `base.html`
+- Use `url_for()` for every internal link — never hardcode paths
+- On failed login show a generic flash error ("Invalid email or password.") — do not reveal which field was wrong
+- After successful login redirect to `url_for("landing")` until a dashboard route exists
+- `logout()` must call `session.clear()` then redirect to `url_for("landing")`
+- `get_user_by_email` belongs in `database/db.py`, not inline in the route
 
 ## Definition of done
-- [ ] GET `/login` renders the login form without errors
-- [ ] Submitting valid credentials establishes session and redirects to `/profile`
-- [ ] Submitting invalid credentials re-renders form with "Invalid email or password" error
-- [ ] Submitting empty email shows "Email and password are required" error
-- [ ] Submitting empty password shows "Email and password are required" error
-- [ ] User's name appears in the navigation bar after successful login
-- [ ] GET `/logout` clears session and redirects to `/` (landing page)
-- [ ] After logout, accessing `/profile` redirects to `/login`
-- [ ] Passwords are never stored in session (only user ID and name)
-
----
-
-## Current State Analysis
-
-### Already Implemented
-Looking at `app.py`, the login and logout routes are **already implemented**:
-
-**Login route (lines 57-83):**
-- Handles both GET and POST
-- Validates empty fields
-- Verifies password with `check_password_hash`
-- Sets session on success: `user_id` and `name`
-- Shows "Invalid email or password" on failure
-
-**Logout route (lines 100-103):**
-- Clears session
-- Redirects to landing page
-
-### Only Change Needed
-The `login.html` template has a hardcoded form action:
-```html
-<form method="POST" action="/login">
-```
-
-Should be changed to:
-```html
-<form method="POST" action="{{ url_for('login') }}">
-```
-
-**Note:** The `/profile` route (lines 106-120) is also already implemented - it checks session and displays user's expenses. This is not a placeholder.
-
----
----
+- [ ] Visiting `GET /login` renders the login form with email and password fields
+- [ ] Submitting the form with valid credentials (e.g. demo@spendly.com / demo123) sets `session["user_id"]` and redirects to `/`
+- [ ] Submitting with a wrong password shows "Invalid email or password." flash and stays on the login page
+- [ ] Submitting with an unregistered email shows the same generic error flash
+- [ ] Visiting `GET /logout` clears the session and redirects to `/`
+- [ ] After logout, `session["user_id"]` is no longer present
+- [ ] The `/logout` route no longer returns the raw stub string
