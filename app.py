@@ -1,7 +1,8 @@
 import os
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for, session
-from database.db import get_db, init_db, seed_db
+from flask import (Flask, render_template, request, redirect, url_for,
+                   session, flash)
+from database.db import get_db, get_user_by_email, init_db, seed_db
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
@@ -24,6 +25,9 @@ def landing():
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    if "user_id" in session:
+        return redirect(url_for("landing"))
+
     error = None
     if request.method == "POST":
         name = request.form.get("name")
@@ -56,31 +60,27 @@ def register():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    error = None
+    if "user_id" in session:
+        return redirect(url_for("landing"))
+
     if request.method == "POST":
         email = request.form.get("email")
         password = request.form.get("password")
 
         if not email or not password:
-            error = "Email and password are required"
+            flash("Email and password are required.", "error")
+            return redirect(url_for("login"))
+
+        user = get_user_by_email(email)
+        if user and check_password_hash(user["password"], password):
+            session["user_id"] = user["id"]
+            session["name"] = user["name"]
+            return redirect(url_for("landing"))
         else:
-            db = get_db()
-            cursor = db.cursor()
-            cursor.execute(
-                "SELECT * FROM users WHERE email = ?",
-                (email,)
-            )
-            user = cursor.fetchone()
-            db.close()
+            flash("Invalid email or password.", "error")
+            return redirect(url_for("login"))
 
-            if user and check_password_hash(user["password"], password):
-                session["user_id"] = user["id"]
-                session["name"] = user["name"]
-                return redirect(url_for("profile"))
-            else:
-                error = "Invalid email or password"
-
-    return render_template("login.html", error=error)
+    return render_template("login.html")
 
 
 @app.route("/terms")

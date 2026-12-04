@@ -13,6 +13,19 @@ def get_db():
     return db
 
 
+def get_user_by_email(email):
+    """Returns the user row for the given email, or None if not found."""
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute(
+        "SELECT * FROM users WHERE email = ?",
+        (email,)
+    )
+    user = cursor.fetchone()
+    db.close()
+    return user
+
+
 def init_db():
     """Creates all tables using CREATE TABLE IF NOT EXISTS."""
     db = get_db()
