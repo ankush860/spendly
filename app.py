@@ -29,9 +29,12 @@ def register():
         name = request.form.get("name")
         email = request.form.get("email")
         password = request.form.get("password")
+        confirm_password = request.form.get("confirm_password")
 
         if not name or not email or not password:
             error = "All fields are required"
+        elif password != confirm_password:
+            error = "Passwords do not match"
         else:
             db = get_db()
             cursor = db.cursor()
@@ -44,7 +47,7 @@ def register():
                 db.commit()
                 return redirect(url_for("login"))
             except sqlite3.IntegrityError:
-                error = "Email already exists"
+                error = "Email already registered"
             finally:
                 db.close()
 
