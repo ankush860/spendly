@@ -1,0 +1,270 @@
+/* ------------------------------------------------------------------
+   Profile Page Styles
+   ------------------------------------------------------------------ */
+
+.profile-container {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* User Info Card */
+.user-info-card {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+}
+
+.user-avatar {
+    width: 80px;
+    height: 80px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--paper);
+}
+
+.user-info {
+    flex: 1;
+}
+
+.user-name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--ink);
+    margin: 0 0 0.25rem 0;
+}
+
+.user-email {
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+    margin: 0 0 0.25rem 0;
+}
+
+.user-membersince {
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+    margin: 0;
+}
+
+/* Summary Stats Row */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.stat-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* Section Cards */
+.section-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+}
+
+.section-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--ink);
+    margin: 0 0 1rem 0;
+}
+
+/* Expense Table */
+.expense-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.expense-table thead {
+    border-bottom: 1px solid var(--border);
+}
+
+.expense-table th,
+.expense-table td {
+    text-align: left;
+    padding: 0.75rem 0;
+    font-size: 0.9rem;
+}
+
+.expense-table th {
+    color: var(--ink-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+.expense-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.expense-row:last-child {
+    border-bottom: none;
+}
+
+.expense-amount {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* Category Badges */
+.category-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.badge-food {
+    background: var(--accent-light);
+    color: var(--accent);
+}
+
+.badge-travel {
+    background: var(--accent-2-light);
+    color: var(--accent-2);
+}
+
+.badge-bills {
+    background: var(--paper-warm);
+    color: var(--ink);
+}
+
+.badge-health {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+.badge-entertainment {
+    background: var(--accent-light);
+    color: var(--accent);
+}
+
+.badge-shopping {
+    background: var(--accent-2-light);
+    color: var(--accent-2);
+}
+
+.badge-transport {
+    background: var(--paper-warm);
+    color: var(--ink);
+}
+
+.badge-other {
+    background: var(--border);
+    color: var(--ink-muted);
+}
+
+/* Category Breakdown */
+.category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.category-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.category-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+}
+
+.category-amount {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.category-bar {
+    height: 8px;
+    background: var(--border-soft);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.category-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .profile-container {
+        padding: 1rem;
+        gap: 1.5rem;
+    }
+
+    .user-info-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.25rem;
+    }
+
+    .user-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+
+    .stats-row {
+        grid-template-columns: 1fr;
+    }
+
+    .expense-table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .expense-table thead,
+    .expense-table tbody,
+    .expense-table th,
+    .expense-table td,
+    .expense-row {
+        padding: 0.5rem;
+    }
+}

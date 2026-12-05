@@ -108,16 +108,36 @@ def profile():
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    db = get_db()
-    cursor = db.cursor()
-    cursor.execute(
-        "SELECT * FROM expenses WHERE user_id = ?",
-        (session["user_id"],)
-    )
-    expenses = cursor.fetchall()
-    db.close()
+    # Hardcoded data for profile page design (Step 4)
+    user = {
+        "name": session.get("name", "User"),
+        "email": "demo@spendly.com",
+        "member_since": "Jan 2024"
+    }
 
-    return render_template("profile.html", name=session.get("name"), expenses=expenses)
+    stats = {
+        "total_spent": 548.50,
+        "transaction_count": 8,
+        "top_category": "Shopping"
+    }
+
+    expenses = [
+        {"date": "Jan 20", "description": "Gift", "category": "Other", "amount": 25.00},
+        {"date": "Jan 18", "description": "Bus fare", "category": "Transport", "amount": 8.50},
+        {"date": "Jan 16", "description": "Clothes", "category": "Shopping", "amount": 150.00},
+        {"date": "Jan 15", "description": "Medicine", "category": "Health", "amount": 35.00},
+        {"date": "Jan 14", "description": "Movie tickets", "category": "Entertainment", "amount": 200.00}
+    ]
+
+    categories = [
+        {"name": "Shopping", "amount": 150.00, "percentage": 35},
+        {"name": "Entertainment", "amount": 200.00, "percentage": 45},
+        {"name": "Health", "amount": 35.00, "percentage": 8},
+        {"name": "Other", "amount": 25.00, "percentage": 5},
+        {"name": "Transport", "amount": 33.50, "percentage": 7}
+    ]
+
+    return render_template("profile.html", user=user, stats=stats, expenses=expenses, categories=categories)
 
 
 @app.route("/expenses/add", methods=["GET", "POST"])
